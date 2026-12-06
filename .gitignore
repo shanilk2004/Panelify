@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Testing
+coverage/
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Panelify Workspace
+workspace/
+backend/bin/*.exe
+backend/bin/models-*
+backend/bin/*.dll
+
+# Misc
+.DS_Store
+*.pem
+.env*.local
