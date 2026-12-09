@@ -35,8 +35,7 @@ def test_crop_first():
         proc_payload = {
             "job_id": job_id,
             "boxes": boxes,
-            "quality_preset": "1440p",
-            "noise_level": 1
+            "quality_preset": "1440p"
         }
         proc_res = client.post("/api/process", json=proc_payload)
         assert proc_res.status_code == 200, f"Process trigger failed: {proc_res.text}"

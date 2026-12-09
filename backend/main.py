@@ -58,7 +58,6 @@ class ProcessRequest(BaseModel):
     job_id: str
     boxes: List[NormalizedBox]
     quality_preset: Literal["1080p", "1440p", "4k"] = "1440p"
-    noise_level: int = 1   # 0, 1, 2, 3
 
 class ProcessResponse(BaseModel):
     job_id: str
@@ -147,8 +146,7 @@ def run_crop_first_upscale_job(
     job_id: str,
     input_path: str,
     boxes: List[Dict[str, Any]],
-    quality_preset: str,
-    noise_level: int
+    quality_preset: str
 ):
     """
     Background task: Crop-first adaptive per-panel upscaling workflow:
@@ -176,6 +174,12 @@ def run_crop_first_upscale_job(
 
         output_results = []
 
+        def on_upscaler_progress(status_val: str, pct: int, msg: str):
+            if job_id in job_store:
+                job_store[job_id]["status"] = status_val
+                job_store[job_id]["progress"] = pct
+                job_store[job_id]["message"] = msg
+
         for idx, box in enumerate(boxes, start=1):
             panel_id = box.get("id", f"panel-{idx}")
             filename = f"panel_{idx:02d}.png"
@@ -201,8 +205,8 @@ def run_crop_first_upscale_job(
                 input_path=padded_crop_path,
                 output_path=upscaled_padded_path,
                 scale_factor=scale,
-                noise_level=noise_level,
-                tile_size=256
+                tile_size=256,
+                progress_callback=on_upscaler_progress
             )
 
             # 4. Trim padding * scale and save final
@@ -234,6 +238,7 @@ def run_crop_first_upscale_job(
 
             # 5. Update progress after each panel finishes
             progress_pct = int(round((idx / total_panels) * 100))
+            job_store[job_id]["status"] = "processing"
             job_store[job_id]["progress"] = progress_pct
             job_store[job_id]["message"] = f"Processed panel {idx}/{total_panels} ({final_w}x{final_h}px, {scale}x)"
             job_store[job_id]["output_files"] = list(output_results)
@@ -292,8 +297,7 @@ async def process_page(req: ProcessRequest, background_tasks: BackgroundTasks):
         job_id=job_id,
         input_path=input_path,
         boxes=boxes_data,
-        quality_preset=req.quality_preset,
-        noise_level=req.noise_level
+        quality_preset=req.quality_preset
     )
 
     return ProcessResponse(job_id=job_id, status="processing")

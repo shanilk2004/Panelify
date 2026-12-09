@@ -22,9 +22,8 @@ ENV/
 
 # Panelify Workspace
 workspace/
-backend/bin/*.exe
-backend/bin/models-*
-backend/bin/*.dll
+backend/bin/*
+!backend/bin/.gitkeep
 
 # Misc
 .DS_Store

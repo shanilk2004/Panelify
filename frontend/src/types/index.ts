@@ -20,7 +20,6 @@ export type QualityPreset = '1080p' | '1440p' | '4k';
 
 export interface ProcessSettings {
   quality_preset: QualityPreset;
-  noise_level: 0 | 1 | 2 | 3;
 }
 
 export interface ExportedPanel {
@@ -35,7 +34,7 @@ export interface ExportedPanel {
 }
 
 export interface JobStatus {
-  status: 'idle' | 'processing' | 'completed' | 'failed';
+  status: 'idle' | 'downloading' | 'processing' | 'completed' | 'failed';
   progress: number;
   message?: string;
   output_files: ExportedPanel[];
